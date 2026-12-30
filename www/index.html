@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0A0E1A">
+<meta name="description" content="PhysicsBox — مختبر فيزياء تفاعلي: جاذبية، تصادمات، نوابض، مدارات وتجارب قابلة للتخصيص.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PhysicsBox — مختبر الفيزياء</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></symbol>
+  <symbol id="i-step" viewBox="0 0 24 24"><path d="M6 5l8 7-8 7zM16 5h2v14h-2z" fill="currentColor"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z" fill="currentColor"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 2h4v2h-1v5l5.5 9.5A1.5 1.5 0 0 1 17.2 21H6.8a1.5 1.5 0 0 1-1.3-2.5L11 9V4h-1V2z" fill="currentColor"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5zm9.4 5.1l-2.2-.6a7.6 7.6 0 0 0 0-2l2.2-.6a1 1 0 0 0 .7-1.2l-1-3.4a1 1 0 0 0-1.1-.7l-2.2.6a7.7 7.7 0 0 0-1.7-1l-.6-2.2A1 1 0 0 0 14.5 2h-3.6a1 1 0 0 0-1 .7l-.6 2.2a7.7 7.7 0 0 0-1.7 1l-2.2-.6a1 1 0 0 0-1.1.7l-1 3.4a1 1 0 0 0 .7 1.2l2.2.6a7.6 7.6 0 0 0 0 2l-2.2.6a1 1 0 0 0-.7 1.2l1 3.4a1 1 0 0 0 1.1.7l2.2-.6a7.7 7.7 0 0 0 1.7 1l.6 2.2a1 1 0 0 0 1 .7h3.6a1 1 0 0 0 1-.7l.6-2.2a7.7 7.7 0 0 0 1.7-1l2.2.6a1 1 0 0 0 1.1-.7l1-3.4a1 1 0 0 0-.7-1.2z" fill="currentColor"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2l3 3h-2v4h4V7l3 3-3 3v-2h-4v4h2l-3 3-3-3h2v-4H7v2l-3-3 3-3v2h4V5H9l3-3z" fill="currentColor"/></symbol>
+  <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 9.5a4.5 4.5 0 0 1 3-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-launch" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spring" viewBox="0 0 24 24"><path d="M3 12h2l2-5 3 10 3-10 3 10 2-5h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2C8.7 2 6 4.7 6 8c0 4 6 12 6 12s6-8 6-12c0-3.3-2.7-6-6-6zm0 8.5A2.5 2.5 0 1 1 12 5.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></symbol>
+  <symbol id="i-blast" viewBox="0 0 24 24"><path d="M12 2l2 6 6-2-4 5 4 5-6-2-2 6-2-6-6 2 4-5-4-5 6 2z" fill="currentColor"/></symbol>
+  <symbol id="i-erase" viewBox="0 0 24 24"><path d="M6 7h12l-1 14H7L6 7zm3-3h6l1 2h4v2H4V6h4l1-2z" fill="currentColor"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v10m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5V3zm3 0v5h7V3M8 13h8v8H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header id="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+      <rect x="2" y="2" width="44" height="44" rx="12" fill="#101B3C"/>
+      <path d="M24 12l10 6v12l-10 6-10-6V18z" fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M24 12v12m0 0l10-6m-10 6l-10-6m10 6v12" fill="none" stroke="url(#lg)" stroke-width="1.6" opacity=".7"/>
+      <ellipse cx="24" cy="24" rx="19" ry="7" fill="none" stroke="#fbbf24" stroke-width="1.6" transform="rotate(-24 24 24)" opacity=".9"/>
+      <circle cx="40" cy="17" r="2.6" fill="#fbbf24"/>
+    </svg>
+    <div class="brand-txt">
+      <h1>PhysicsBox</h1>
+      <span id="versionChip">v…</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnUpdate" class="icon-btn update-badge hidden" title="تحديث جديد متاح"><svg><use href="#i-download"/></svg><em>تحديث</em></button>
+    <button id="btnPlay" class="icon-btn" title="تشغيل/إيقاف"><svg><use href="#i-pause"/></svg></button>
+    <button id="btnStep" class="icon-btn" title="خطوة واحدة" disabled><svg><use href="#i-step"/></svg></button>
+    <button id="btnReset" class="icon-btn" title="إعادة التجربة"><svg><use href="#i-reset"/></svg></button>
+    <button id="btnPresets" class="icon-btn accent" title="التجارب"><svg><use href="#i-flask"/></svg></button>
+    <button id="btnSettings" class="icon-btn" title="الإعدادات"><svg><use href="#i-gear"/></svg></button>
+  </div>
+</header>
+
+<div id="updateBanner" class="hidden">
+  <svg><use href="#i-download"/></svg>
+  <span id="updateText">إصدار جديد متاح</span>
+  <button id="btnDownloadUpdate" class="btn small primary">تنزيل التحديث</button>
+  <button id="btnDismissUpdate" class="icon-btn tiny" title="إخفاء"><svg><use href="#i-close"/></svg></button>
+</div>
+
+<main id="stage">
+  <canvas id="canvas"></canvas>
+  <div id="hud" aria-live="off">
+    <span id="hudFps">60fps</span>
+    <span id="hudBodies">0 جسم</span>
+    <span id="hudEnergy">طاقة 0</span>
+    <span id="hudZoom">100%</span>
+  </div>
+  <div id="zoomCtrls">
+    <button id="btnZoomIn" class="icon-btn glass" title="تكبير"><svg><use href="#i-plus"/></svg></button>
+    <button id="btnZoomOut" class="icon-btn glass" title="تصغير"><svg><use href="#i-minus"/></svg></button>
+    <button id="btnFit" class="icon-btn glass" title="ملاءمة العرض"><svg><use href="#i-fit"/></svg></button>
+  </div>
+  <div id="pausedTag" class="hidden"><svg><use href="#i-pause"/></svg> متوقف مؤقتًا</div>
+  <div id="toolHint"></div>
+  <div id="toasts" role="status"></div>
+</main>
+
+<nav id="toolbar">
+  <button class="tool-btn active" data-tool="drag"><svg><use href="#i-move"/></svg><span>تحريك</span></button>
+  <button class="tool-btn" data-tool="ball"><svg><use href="#i-ball"/></svg><span>كرة</span></button>
+  <button class="tool-btn" data-tool="box"><svg><use href="#i-box"/></svg><span>صندوق</span></button>
+  <button class="tool-btn" data-tool="launch"><svg><use href="#i-launch"/></svg><span>قذف</span></button>
+  <button class="tool-btn" data-tool="spring"><svg><use href="#i-spring"/></svg><span>نابض</span></button>
+  <button class="tool-btn" data-tool="pin"><svg><use href="#i-pin"/></svg><span>تثبيت</span></button>
+  <button class="tool-btn" data-tool="blast"><svg><use href="#i-blast"/></svg><span>انفجار</span></button>
+  <button class="tool-btn" data-tool="erase"><svg><use href="#i-erase"/></svg><span>حذف</span></button>
+</nav>
+
+<div id="presetsModal" class="modal hidden">
+  <div class="sheet">
+    <div class="sheet-head"><h2><svg><use href="#i-flask"/></svg> التجارب الجاهزة</h2><button class="icon-btn close-modal"><svg><use href="#i-close"/></svg></button></div>
+    <div id="presetGrid" class="preset-grid"></div>
+  </div>
+</div>
+
+<div id="settingsModal" class="modal hidden">
+  <div class="sheet">
+    <div class="sheet-head"><h2><svg><use href="#i-gear"/></svg> الإعدادات</h2><button class="icon-btn close-modal"><svg><use href="#i-close"/></svg></button></div>
+    <div class="sheet-body">
+      <section>
+        <h3>الجاذبية (م/ث²)</h3>
+        <div class="slider-row"><input type="range" id="setGravity" min="-20" max="25" step="0.1" value="9.8"><output id="outGravity">9.8</output></div>
+        <div class="chips">
+          <button class="chip" data-gravity="9.8">الأرض</button>
+          <button class="chip" data-gravity="1.6">القمر</button>
+          <button class="chip" data-gravity="24.8">المشتري</button>
+          <button class="chip" data-gravity="0">انعدام</button>
+        </div>
+      </section>
+      <section>
+        <h3>خصائص المادة</h3>
+        <div class="slider-row"><label>الارتداد</label><input type="range" id="setRest" min="0" max="1" step="0.05" value="0.3"><output id="outRest">0.30</output></div>
+        <div class="slider-row"><label>الاحتكاك</label><input type="range" id="setFriction" min="0" max="1" step="0.05" value="0.4"><output id="outFriction">0.40</output></div>
+        <div class="slider-row"><label>حجم الأجسام الجديدة</label><input type="range" id="setSize" min="10" max="42" step="1" value="18"><output id="outSize">18</output></div>
+        <button id="btnApplyAll" class="btn small">تطبيق الارتداد والاحتكاك على كل الأجسام</button>
+      </section>
+      <section>
+        <h3>الزمن</h3>
+        <div class="slider-row"><label>سرعة المحاكاة</label><input type="range" id="setTime" min="0.1" max="2" step="0.05" value="1"><output id="outTime">1.00×</output></div>
+        <div class="chips">
+          <button class="chip" data-time="0.25">تصوير بطيء</button>
+          <button class="chip" data-time="1">طبيعي</button>
+          <button class="chip" data-time="1.75">سريع</button>
+        </div>
+      </section>
+      <section>
+        <h3>المظهر والتفاعل</h3>
+        <div class="toggle-row"><span>مسارات الحركة</span><button class="switch" id="tglTrails" role="switch"></button></div>
+        <div class="toggle-row"><span>الشبكة الخلفية</span><button class="switch on" id="tglGrid" role="switch"></button></div>
+        <div class="toggle-row"><span>أصوات التصادم</span><button class="switch on" id="tglSound" role="switch"></button></div>
+        <div class="toggle-row"><span>الاهتزاز اللمسي</span><button class="switch on" id="tglHaptics" role="switch"></button></div>
+        <div class="toggle-row"><span>جدران الحدود</span><button class="switch on" id="tglWalls" role="switch"></button></div>
+      </section>
+      <section>
+        <h3>تجاربي</h3>
+        <div class="btn-row">
+          <button id="btnSaveScene" class="btn"><svg><use href="#i-save"/></svg> حفظ التجربة</button>
+          <button id="btnLoadScene" class="btn"><svg><use href="#i-folder"/></svg> تجاربي المحفوظة</button>
+          <button id="btnClear" class="btn danger"><svg><use href="#i-erase"/></svg> مسح الكل</button>
+        </div>
+      </section>
+      <section>
+        <h3>حول التطبيق</h3>
+        <p class="about-line">PhysicsBox <span id="aboutVersion"></span> — مختبر فيزياء تفاعلي يعمل دون اتصال.</p>
+        <div class="btn-row">
+          <button id="btnCheckUpdate" class="btn primary"><svg><use href="#i-download"/></svg> التحقق من التحديثات</button>
+          <button id="btnWebsite" class="btn"><svg><use href="#i-globe"/></svg> الموقع</button>
+          <button id="btnRepo" class="btn"><svg><use href="#i-code"/></svg> المستودع</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="scenesModal" class="modal hidden">
+  <div class="sheet">
+    <div class="sheet-head"><h2><svg><use href="#i-folder"/></svg> تجاربي المحفوظة</h2><button class="icon-btn close-modal"><svg><use href="#i-close"/></svg></button></div>
+    <div class="sheet-body">
+      <div id="saveRow" class="save-row hidden">
+        <input type="text" id="sceneName" maxlength="40" placeholder="اسم التجربة…">
+        <button id="btnConfirmSave" class="btn primary small">حفظ</button>
+      </div>
+      <div id="sceneList"></div>
+      <p id="noScenes" class="empty-note">لا توجد تجارب محفوظة بعد. صمّم تجربتك ثم احفظها من الإعدادات.</p>
+    </div>
+  </div>
+</div>
+
+<div id="confirmModal" class="modal hidden">
+  <div class="sheet narrow">
+    <div class="sheet-head"><h2 id="confirmTitle">تأكيد</h2></div>
+    <p id="confirmText" class="confirm-text"></p>
+    <div class="btn-row end">
+      <button id="btnConfirmNo" class="btn">إلغاء</button>
+      <button id="btnConfirmYes" class="btn danger">مسح الكل</button>
+    </div>
+  </div>
+</div>
+
+<div id="onboard" class="modal hidden">
+  <div class="sheet narrow">
+    <div class="onboard-logo">
+      <svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="12" fill="#101B3C"/><path d="M24 12l10 6v12l-10 6-10-6V18z" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="24" cy="24" rx="19" ry="7" fill="none" stroke="#fbbf24" stroke-width="1.6" transform="rotate(-24 24 24)"/><circle cx="40" cy="17" r="2.6" fill="#fbbf24"/></svg>
+    </div>
+    <h2 class="onboard-title">أهلًا بك في PhysicsBox</h2>
+    <ul class="onboard-list">
+      <li><svg><use href="#i-move"/></svg> اسحب الأجسام بإصبعك، وبإصبعين تكبّر وتحرّك المشهد.</li>
+      <li><svg><use href="#i-ball"/></svg> اختر أداة من الشريط السفلي: أضف كرات وصناديق، اربط نوابض، ثبّت، فجّر، احذف.</li>
+      <li><svg><use href="#i-flask"/></svg> جرّب التجارب الجاهزة وعدّل الجاذبية والزمن والارتداد من الإعدادات.</li>
+      <li><svg><use href="#i-download"/></svg> عند صدور نسخة جديدة اضغط «تحديث» لتنزيلها مباشرة.</li>
+    </ul>
+    <button id="btnStart" class="btn primary big">ابدأ التجربة</button>
+  </div>
+</div>
+
+<script src="js/version.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
