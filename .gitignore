@@ -1,0 +1,15 @@
+node_modules/
+android/
+ios/
+dist/
+*.apk
+*.p12
+signing/*.pem
+assets/icon.png
+assets/splash.png
+www/icons/*.png
+.DS_Store
+npm-debug.log*
+package-lock.json
+scripts/smoke.mjs
+.smoke/

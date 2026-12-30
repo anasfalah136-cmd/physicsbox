@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111D3E"/>
+      <stop offset="1" stop-color="#0A0E1A"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.22"/>
+      <stop offset="0.6" stop-color="#22D3EE" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="planet" cx="0.35" cy="0.35" r="0.9">
+      <stop offset="0" stop-color="#FDE68A"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </radialGradient>
+    <radialGradient id="moon" cx="0.35" cy="0.35" r="0.9">
+      <stop offset="0" stop-color="#A5F3FC"/>
+      <stop offset="1" stop-color="#0891B2"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <rect x="10" y="10" width="1004" height="1004" rx="216" fill="none" stroke="#22D3EE" stroke-opacity="0.18" stroke-width="6"/>
+  <g stroke="#7896FF" stroke-opacity="0.06" stroke-width="2">
+    <path d="M256 0v1024M512 0v1024M768 0v1024M0 256h1024M0 512h1024M0 768h1024"/>
+  </g>
+  <circle cx="512" cy="512" r="400" fill="url(#glow)"/>
+  <g fill="#E8EDFB">
+    <circle cx="250" cy="220" r="5" opacity="0.5"/>
+    <circle cx="800" cy="180" r="4" opacity="0.4"/>
+    <circle cx="860" cy="760" r="5" opacity="0.45"/>
+    <circle cx="180" cy="820" r="4" opacity="0.4"/>
+    <circle cx="620" cy="150" r="3.5" opacity="0.35"/>
+  </g>
+  <ellipse cx="512" cy="520" rx="345" ry="125" fill="none" stroke="#FBBF24" stroke-width="16" stroke-opacity="0.9" transform="rotate(-24 512 520)"/>
+  <g stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M512 330 L694 425 L694 615 L512 710 L330 615 L330 425 Z" stroke="url(#edge)" stroke-width="26"/>
+    <path d="M330 425 L512 520 L694 425 M512 520 L512 710" stroke="url(#edge)" stroke-width="18" stroke-opacity="0.75"/>
+  </g>
+  <circle cx="741" cy="340" r="32" fill="url(#planet)"/>
+  <circle cx="741" cy="340" r="44" fill="none" stroke="#FBBF24" stroke-opacity="0.35" stroke-width="6"/>
+  <circle cx="283" cy="700" r="21" fill="url(#moon)"/>
+</svg>

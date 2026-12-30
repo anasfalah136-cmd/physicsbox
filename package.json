@@ -1,0 +1,26 @@
+{
+  "name": "physicsbox",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PhysicsBox — مختبر فيزياء تفاعلي (ويب + أندرويد عبر Capacitor)",
+  "scripts": {
+    "test": "node --test tests/",
+    "assets": "node scripts/generate-assets.mjs",
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/browser": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/haptics": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0",
+    "sharp": "^0.33.5"
+  }
+}

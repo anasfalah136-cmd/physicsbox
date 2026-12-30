@@ -1,0 +1,13 @@
+{
+  "appId": "com.anasfalah.physicsbox",
+  "appName": "PhysicsBox",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0A0E1A",
+    "adjustMarginsForEdgeToEdge": "force"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
