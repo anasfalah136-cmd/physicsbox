@@ -212,10 +212,28 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      # إنشاء موقع Pages يتطلب صلاحية admin لا يملكها GITHUB_TOKEN، لذا يُفعّله المالك مرة واحدة يدويًا
+      - name: فحص تفعيل GitHub Pages
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          CODE=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/pages")
+          if [ "$CODE" = "200" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::GitHub Pages غير مُفعّل (HTTP ${CODE}). فعّله مرة واحدة: Settings ← Pages ← Source: GitHub Actions، بعدها يُنشر الموقع تلقائيًا مع كل دفع إلى main."
+            echo "### ⚠️ الموقع لم يُنشر — فعّل GitHub Pages (Source: GitHub Actions)" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: تهيئة GitHub Pages
+        if: steps.check.outputs.enabled == 'true'
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: نشر الموقع
+        if: steps.check.outputs.enabled == 'true'
         id: deploy
         uses: actions/deploy-pages@v4
