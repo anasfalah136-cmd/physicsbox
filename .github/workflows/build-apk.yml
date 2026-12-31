@@ -1,0 +1,221 @@
+name: بناء APK ونشر الموقع
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'رقم الإصدار للنشر (مثال 1.0.1) — اتركه فارغًا للبناء فقط'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: اختبارات محرك الفيزياء
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: تثبيت الاعتماديات
+        run: npm install --no-audit --no-fund
+      - name: تشغيل الاختبارات
+        run: npm test
+
+  build:
+    name: بناء APK موقّع
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      release: ${{ steps.ver.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: تحديد رقم الإصدار
+        id: ver
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            V="${GITHUB_REF_NAME#v}"
+            RELEASE=true
+          elif [ -n "${INPUT_VERSION}" ]; then
+            V="${INPUT_VERSION#v}"
+            RELEASE=true
+          else
+            V="$(node -p "require('./package.json').version")"
+            RELEASE=false
+          fi
+          if ! printf '%s' "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::رقم إصدار غير صالح: $V (المتوقع X.Y.Z)"
+            exit 1
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+          echo "### الإصدار v$V — نشر إصدار: $RELEASE" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: تثبيت الاعتماديات
+        run: npm install --no-audit --no-fund
+      - name: توليد الأيقونات وشاشة البداية
+        run: npm run assets
+      - name: ضبط الإصدار في ملفات الويب
+        run: node scripts/set-version.mjs "${{ steps.ver.outputs.version }}" "${{ github.repository }}"
+
+      - name: إنشاء مشروع أندرويد ومزامنته
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: توليد أيقونات أندرويد
+        run: npx capacitor-assets generate --android
+      - name: ضبط versionCode و versionName
+        run: node scripts/set-android-version.mjs "${{ steps.ver.outputs.version }}"
+
+      - name: تجهيز مفتاح التوقيع
+        env:
+          SECRET_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -n "${SECRET_KEYSTORE_B64}" ]; then
+            printf '%s' "${SECRET_KEYSTORE_B64}" | base64 -d > android/app/keystore.p12
+            echo "استخدام مفتاح التوقيع من أسرار المستودع"
+          else
+            base64 -d signing/keystore.p12.b64 > android/app/keystore.p12
+            echo "استخدام مفتاح sideload الثابت من المستودع"
+          fi
+
+      - name: ربط التوقيع ببناء release
+        run: |
+          cat >> android/app/build.gradle <<'GRADLE'
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("keystore.p12")
+                      storeType "pkcs12"
+                      storePassword System.getenv("SIGNING_KEYSTORE_PASSWORD") ?: "physicsbox"
+                      keyAlias System.getenv("SIGNING_KEY_ALIAS") ?: "physicsbox"
+                      keyPassword System.getenv("SIGNING_KEYSTORE_PASSWORD") ?: "physicsbox"
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          GRADLE
+
+      - name: بناء APK
+        working-directory: android
+        env:
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD || 'physicsbox' }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS || 'physicsbox' }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: تسمية الملف والتحقق من التوقيع
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          APK="dist/PhysicsBox-v${VERSION}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$APK"
+          "${ANDROID_HOME}/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
+          ls -lh dist
+          echo "### الملف: \`PhysicsBox-v${VERSION}.apk\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: رفع الـAPK كـArtifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhysicsBox-APK
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: تجهيز الموقع للنشر
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+
+  release:
+    name: نشر إصدار GitHub
+    needs: build
+    if: needs.build.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: تنزيل الـAPK
+        uses: actions/download-artifact@v4
+        with:
+          name: PhysicsBox-APK
+          path: dist
+      - name: إنشاء الوسم والإصدار مع الـAPK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.build.outputs.version }}
+          name: PhysicsBox v${{ needs.build.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          files: dist/*.apk
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          body: |
+            ## PhysicsBox v${{ needs.build.outputs.version }}
+
+            مختبر فيزياء تفاعلي: جاذبية، تصادمات، نوابض، مدارات وتجارب قابلة للتخصيص.
+
+            ### التثبيت
+            1. نزّل `PhysicsBox-v${{ needs.build.outputs.version }}.apk` أدناه وافتحه على جهاز أندرويد.
+            2. اسمح بالتثبيت من مصادر غير معروفة إن طُلب، ثم ثبّت.
+            3. التحديث فوق نسخة قديمة يحفظ بياناتك وتجاربك (نفس مفتاح التوقيع).
+
+            🌐 الموقع المباشر: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+
+  pages:
+    name: نشر الموقع على GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: تهيئة GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: نشر الموقع
+        id: deploy
+        uses: actions/deploy-pages@v4
